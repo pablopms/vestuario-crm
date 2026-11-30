@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vestuario · CRM de la Liga Distrito 7</title>
+<meta name="description" content="CRM de una liga amateur de fútbol 7: equipos, pagos, seguimientos y captación. Datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230E3B2C'/%3E%3Ccircle cx='20' cy='20' r='9' fill='none' stroke='%23C8F031' stroke-width='3'/%3E%3Cpath d='M20 4v32' stroke='%23C8F031' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --pitch:#0E3B2C; --pitch-2:#145039; --pitch-3:#1D6A4D;
+  --lime:#C8F031; --chalk:#F3F1EA; --ink:#14201B; --muted:#5F6C65; --line:#E2DED3; --soft:#F8F7F2;
+  --red:#D9434A; --amber:#E9A21F; --blue:#2F6FEB; --green:#1F9D61; --violet:#7A5AF8;
+  --cond:'Barlow Condensed','Arial Narrow',Barlow,system-ui,sans-serif; --r:14px; --shadow:0 1px 2px rgba(20,32,27,.05),0 6px 18px rgba(20,32,27,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 Barlow,system-ui,sans-serif;background:var(--chalk);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.cond{font-family:var(--cond)}
+
+/* Layout */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:var(--pitch);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px;
+  background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 64px,transparent 64px 128px)}
+.brand{display:flex;gap:12px;align-items:center;padding:2px 8px 28px}
+.brand b{font:800 25px/1 var(--cond);letter-spacing:.07em;display:block}
+.brand small{display:block;font-size:12.5px;color:rgba(255,255,255,.62);margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:rgba(255,255,255,.74);text-decoration:none;font-weight:600;position:relative}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.on{background:rgba(200,240,49,.13);color:#fff}
+.nav a.on::before{content:'';position:absolute;left:-16px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--lime)}
+.nav svg{width:19px;height:19px;flex:none}
+.nav .count{margin-left:auto;background:var(--lime);color:var(--pitch);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.season{margin-top:auto;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 14px 12px;position:relative;overflow:hidden}
+.season::after{content:'';position:absolute;right:-34px;bottom:-34px;width:96px;height:96px;border:2px solid rgba(255,255,255,.12);border-radius:50%}
+.season .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);font-weight:600}
+.season .v{font:700 22px/1.1 var(--cond);margin:3px 0 8px}
+.season .bar{height:6px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden}
+.season .bar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.season .t{font-size:12px;color:rgba(255,255,255,.65);margin-top:6px}
+.reset{margin-top:10px;background:none;border:0;color:rgba(255,255,255,.5);font-size:12px;text-decoration:underline;padding:4px 0;text-align:left}
+.reset:hover{color:#fff}
+.main{padding:26px 34px 70px;min-width:0}
+
+/* Topbar */
+.top{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.top h1{font:800 36px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em;margin:0}
+.top .sub{color:var(--muted);font-size:14.5px;margin-top:6px}
+.top .actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.search input{width:270px;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.search input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pitch-3);box-shadow:0 0 0 3px rgba(29,106,77,.14)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;font-weight:600;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:#cbc6b8}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.btn.primary:hover{background:var(--pitch-2)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--pitch)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px;gap:6px}
+.btn.sm svg{width:15px;height:15px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{color:var(--red)}
+.icon-btn{border:0;background:transparent;width:34px;height:34px;border-radius:9px;display:grid;place-items:center}
+.icon-btn:hover{background:var(--soft)}
+.icon-btn svg{width:19px;height:19px}
+
+/* Cards */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px 12px}
+.card-h h3{font:700 17px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.05em;margin:0}
+.card-h .hint{color:var(--muted);font-size:13px}
+.card-h .r{margin-left:auto}
+.card-b{padding:0 18px 16px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.kpi{background:var(--pitch);color:#fff;border-radius:var(--r);padding:18px 20px 16px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;right:-38px;bottom:-52px;width:130px;height:130px;border:2px solid rgba(255,255,255,.08);border-radius:50%}
+.kpi::after{content:'';position:absolute;right:26px;bottom:0;top:auto;height:26px;width:2px;background:rgba(255,255,255,.08)}
+.kpi .lab{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.66);font-weight:600;display:flex;align-items:center;gap:7px}
+.kpi .lab svg{width:15px;height:15px;color:var(--lime)}
+.kpi .num{font:800 46px/1 var(--cond);color:var(--lime);margin:12px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .num small{font-size:24px;color:rgba(255,255,255,.55);font-weight:700;margin-left:4px}
+.kpi .foot{font-size:13.5px;color:rgba(255,255,255,.78)}
+.kpi .foot b{color:#fff}
+.kpi.warn .num{color:#FFC9A8}
+.up{color:var(--lime)} .down{color:#FFB0B3}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}
+.stack{display:flex;flex-direction:column;gap:20px}
+
+/* Crest + chips */
+.crest{flex:none;display:block}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.chip.dot::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-activo{color:var(--green);background:#EAF6EF;border-color:#CFEBDD}
+.st-baja{color:#8A5B12;background:#FBF1DE;border-color:#F1DDB5}
+.st-riesgo{color:var(--red);background:#FCECEC;border-color:#F5CFD1}
+.div-Primera{background:#EEF3FF;border-color:#D7E2FD;color:#2049A8}
+.div-Segunda{background:#F2EEFF;border-color:#DFD6FD;color:#5B3FC4}
+.div-Veteranos{background:#FFF4E5;border-color:#F8DFB8;color:#93560A}
+.div-Mixta{background:#E8F7F4;border-color:#C7EBE3;color:#0E7462}
+
+/* Lists */
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t2{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.click{cursor:pointer;border-radius:10px;margin:0 -8px;padding:10px 8px}
+.row.click:hover{background:var(--soft)}
+.when{font-size:12.5px;font-weight:600;white-space:nowrap}
+.late{color:var(--red)} .today{color:#9A6A07} .soon{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:18px 0;text-align:center}
+.money{font:700 16px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Checkbox */
+.check{width:22px;height:22px;border-radius:7px;border:2px solid #C9C4B6;background:#fff;display:grid;place-items:center;flex:none;padding:0}
+.check:hover{border-color:var(--pitch-3)}
+.check.on{background:var(--pitch-3);border-color:var(--pitch-3)}
+.check svg{width:14px;height:14px;color:#fff;opacity:0}
+.check.on svg{opacity:1}
+.done .t1{text-decoration:line-through;color:var(--muted)}
+
+/* Chart */
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.divbars .b{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:10px;font-size:13.5px;padding:5px 0}
+.divbars .track{height:10px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden;display:flex}
+.divbars .track i{display:block;height:100%}
+.divbars .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Teams */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--pitch);color:#fff}
+.filters select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600;font-size:13.5px}
+.filters .res{margin-left:auto;color:var(--muted);font-size:13.5px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.team{padding:16px;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative;overflow:hidden}
+.team:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,32,27,.06),0 12px 28px rgba(20,32,27,.1)}
+.team .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.team .h{display:flex;gap:12px;align-items:center}
+.team .name{font:700 20px/1.1 var(--cond);letter-spacing:.01em}
+.team .del{font-size:13px;color:var(--muted);margin-top:2px}
+.team .meta{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.team .pay{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:5px}
+.team .pay b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meter{height:7px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green);border-radius:9px}
+.meter.part i{background:var(--amber)}
+.team .warn{margin-top:10px;font-size:12.5px;color:var(--red);font-weight:600;display:flex;gap:6px;align-items:center}
+.team .warn svg{width:14px;height:14px;flex:none}
+.team.is-baja{opacity:.82}
+.team.is-baja .name{color:var(--muted)}
+
+/* Tasks board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.col{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.col-h{display:flex;align-items:center;gap:8px;padding:2px 4px 10px}
+.col-h h4{margin:0;font:700 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em}
+.col-h .n{margin-left:auto;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#fff;border:1px solid var(--line)}
+.col.c-late .col-h h4{color:var(--red)}
+.col.c-today .col-h h4{color:#9A6A07}
+.task{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 1px 2px rgba(20,32,27,.04)}
+.task .grow{flex:1;min-width:0}
+.task .t1{font-weight:600;font-size:14.5px;line-height:1.3}
+.task .t2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12.5px;color:var(--muted)}
+.task .t2 .lnk{cursor:pointer;text-decoration:underline;text-decoration-color:#cfcabd}
+.task.done .t1{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+.tag-Cobro{background:#EAF6EF;border-color:#CFEBDD;color:#17784A}
+.tag-Renovación{background:#F2EEFF;border-color:#DFD6FD;color:#5B3FC4}
+.tag-Llamada{background:#EEF3FF;border-color:#D7E2FD;color:#2049A8}
+.tag-Documentación{background:#FFF4E5;border-color:#F8DFB8;color:#93560A}
+.tag-Campo{background:#E8F7F4;border-color:#C7EBE3;color:#0E7462}
+
+/* Pipeline */
+.pipe-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.pstat{padding:14px 18px}
+.pstat .l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.pstat .v{font:800 32px/1.1 var(--cond);margin-top:4px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.lead{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 1px 2px rgba(20,32,27,.04)}
+.lead .t1{font:700 17px/1.15 var(--cond)}
+.lead .t2{font-size:12.5px;color:var(--muted);margin-top:3px}
+.lead .note{font-size:13px;margin-top:8px;color:#36433D}
+.lead .ft{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.lead .ft .sp{flex:1}
+.lead .lost{font-size:12.5px;color:#8A5B12;margin-top:8px;font-weight:600}
+.lead select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+.col.c-inscrito .col-h h4{color:var(--green)}
+.col.c-perdido .col-h h4{color:#8A5B12}
+
+/* Drawer & modal */
+.scrim{position:fixed;inset:0;background:rgba(10,24,18,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--chalk);z-index:50;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(10,24,18,.18)}
+.drawer.on{transform:none}
+.dr-head{padding:22px 24px 18px;color:#fff;position:relative;overflow:hidden;background:var(--pitch)}
+.dr-head::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border:2px solid rgba(255,255,255,.1);border-radius:50%}
+.dr-head .x{position:absolute;right:14px;top:14px;color:#fff;z-index:2}
+.dr-head .x:hover{background:rgba(255,255,255,.1)}
+.dr-head .h{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.dr-head h2{font:800 30px/1 var(--cond);margin:0;letter-spacing:.01em}
+.dr-head .s{font-size:13.5px;color:rgba(255,255,255,.75);margin-top:5px}
+.dr-head .chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1}
+.dr-body{flex:1;overflow-y:auto;padding:18px 24px 30px}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stats4 > div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats4 .l{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stats4 .v{font:700 19px/1.2 var(--cond);white-space:nowrap;margin-top:2px;font-variant-numeric:tabular-nums}
+.alert{background:#FCECEC;border:1px solid #F5CFD1;color:#8F2328;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:16px;display:flex;gap:9px}
+.alert svg{width:17px;height:17px;flex:none;margin-top:1px}
+.alert.info{background:#FBF1DE;border-color:#F1DDB5;color:#714A0C}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--pitch-3)}
+.contact{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.contact span{color:var(--muted)}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-i{position:relative;padding:0 0 14px}
+.tl-i::before{content:'';position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--c,#999);border:2px solid var(--chalk)}
+.tl-i .h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.tl-i .h b{color:var(--c);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
+.tl-i .txt{font-size:14px;margin-top:2px}
+.tl-i .amt{margin-left:auto;color:var(--green);font:700 15px var(--cond)}
+.inline-form{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
+.f-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.field input,.field select,.field textarea{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;width:100%}
+.field textarea{resize:vertical;min-height:70px}
+.f-actions{display:flex;gap:8px;justify-content:flex-end}
+.modal-wrap{position:fixed;inset:0;display:grid;place-items:center;z-index:60;padding:16px;pointer-events:none}
+.modal{background:var(--chalk);border-radius:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(10,24,18,.3);pointer-events:auto;transform:translateY(10px);opacity:0;transition:.2s}
+.modal.on{transform:none;opacity:1}
+.modal-h{display:flex;align-items:center;padding:18px 22px 6px}
+.modal-h h3{font:800 24px/1 var(--cond);text-transform:uppercase;margin:0;letter-spacing:.02em}
+.modal-h .x{margin-left:auto}
+.modal-b{padding:10px 22px 20px}
+.wa-preview{background:#E7DDD3;border-radius:12px;padding:14px;margin-bottom:12px}
+.wa-bubble{background:#D9FDD3;border-radius:10px 10px 2px 10px;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin-left:40px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:80;display:flex;gap:8px;align-items:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast svg{width:17px;height:17px;color:var(--lime)}
+
+.mobile-top{display:none}
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:10px 12px;z-index:30;gap:8px;overflow-x:auto}
+  .brand{padding:0 8px 0 0}
+  .brand small{display:none}
+  .nav{flex-direction:row}
+  .nav a{padding:8px 10px}
+  .nav a span.lbl{display:none}
+  .nav a.on::before{display:none}
+  .season{display:none}
+  .main{padding:18px 16px 60px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .search input{width:100%}
+  .top .actions{width:100%;margin-left:0}
+  .search{flex:1}
+  .pipe-stats{grid-template-columns:1fr}
+  .stats4{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .kpis,.board{grid-template-columns:1fr}
+  .kpi .num{font-size:40px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="11" fill="#145039"/><rect x="5" y="5" width="32" height="32" rx="4" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/><path d="M21 5v32" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/><circle cx="21" cy="21" r="7" fill="none" stroke="#C8F031" stroke-width="2.6"/><circle cx="21" cy="21" r="1.8" fill="#C8F031"/></svg>
+      <div><b>VESTUARIO</b><small>CRM · Liga Distrito 7</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="season" id="season"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal-wrap"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   VESTUARIO · CRM de la Liga Distrito 7 (liga amateur de fútbol 7)
+   Todos los datos son ficticios. Vienen cargados en este archivo,
+   así que cualquiera que abra la URL ve los mismos 24 equipos.
+   Los cambios que se hagan en el navegador se guardan solo en ese
+   navegador (localStorage) y se pueden borrar con "Restablecer".
+   ============================================================ */
+
+const STORAGE_KEY = 'vestuario-crm-v1';
+const CUOTA = 520;          // inscripción por equipo y temporada
+const ARBITRAJE = 120;      // arbitrajes + campo, cuota mensual por equipo
+const PLAZAS = {Primera:6, Segunda:6, 'Veteranos +35':6, Mixta:6};
+const DIVS = Object.keys(PLAZAS);
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ACT = {
+  pago:{l:'Pago',c:'#1F9D61'}, llamada:{l:'Llamada',c:'#2F6FEB'}, whatsapp:{l:'WhatsApp',c:'#1DA851'},
+  email:{l:'Email',c:'#7A5AF8'}, incidencia:{l:'Incidencia',c:'#D9434A'}, nota:{l:'Nota',c:'#6B7280'}
+};
+const PAY_CATS = {inscripcion:'Inscripción', arbitraje:'Arbitrajes y campo', torneo:'Torneo', otros:'Otros'};
+const TASK_TYPES = ['Cobro','Renovación','Llamada','Documentación','Campo','Otro'];
+const STAGES = [
+  {k:'nuevo', l:'Nuevo contacto'}, {k:'info', l:'Info enviada'}, {k:'prueba', l:'Partido de prueba'},
+  {k:'inscrito', l:'Inscrito'}, {k:'perdido', l:'Perdido'}
+];
+const MOTIVOS = ['Precio','Horario','No completan plantilla','Se van a otra liga','No contestan','Otro'];
+const ORIGENES = ['Boca a boca','Instagram','Web','Empresa','Otro'];
+
+/* ---------- fechas (relativas a hoy para que la demo siempre esté al día) ---------- */
+const TODAY = new Date(); TODAY.setHours(12,0,0,0);
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse = s => new Date(s+'T12:00:00');
+const addDays = n => { const d=new Date(TODAY); d.setDate(d.getDate()+n); return iso(d); };
+const diffDays = s => Math.round((parse(s)-TODAY)/864e5);
+function inMonth(k, day){
+  const d = new Date(TODAY.getFullYear(), TODAY.getMonth()+k, 1, 12);
+  const dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, dim));
+  return iso(d > TODAY ? TODAY : d);
+}
+const monthKey = s => s.slice(0,7);
+const thisMonth = iso(TODAY).slice(0,7);
+const SEASON = (() => { const y=TODAY.getFullYear(), m=TODAY.getMonth(); const a = m>=7 ? y : y-1; return String(a).slice(2)+'/'+String(a+1).slice(2); })();
+const fmtDate = s => { const d=parse(s); return d.getDate()+' '+MES_C[d.getMonth()]; };
+function rel(s){
+  const n = diffDays(s);
+  if(n===0) return 'hoy'; if(n===-1) return 'ayer'; if(n===1) return 'mañana';
+  if(n<0) return n>-30 ? 'hace '+(-n)+' días' : fmtDate(s);
+  return n<14 ? 'en '+n+' días' : fmtDate(s);
+}
+const eur = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* ---------- datos ficticios de partida ---------- */
+const TEAMS_RAW = [
+ {nombre:'Atlético Pachanga', colores:['#D7263D','#FFFFFF'], division:'Primera', horario:'Martes 21:00', sede:'Sede Río', delegado:'Sergio Llorente', telefono:'611 204 387', email:'sergio.llorente@ejemplo.com', jugadores:14, temporadas:6, origen:'Boca a boca', estado:'activo', plan:'completo', notas:'Campeones de Primera la temporada pasada. Piden siempre el último turno.'},
+ {nombre:'Real Suciedad', colores:['#1D4ED8','#FFFFFF'], division:'Primera', horario:'Miércoles 20:00', sede:'Sede Río', delegado:'Marta Iglesias', telefono:'622 518 940', email:'marta.iglesias@ejemplo.com', jugadores:13, temporadas:4, origen:'Instagram', estado:'activo', plan:'plazos', notas:'La delegada lleva también las redes del equipo. Buena opción para colaborar en Instagram.'},
+ {nombre:'Rayo Vayacansancio', colores:['#FFFFFF','#D7263D'], division:'Segunda', horario:'Jueves 21:00', sede:'Sede Parque', delegado:'Javier Cuesta', telefono:'633 870 125', email:'javi.cuesta@ejemplo.com', jugadores:12, temporadas:3, origen:'Boca a boca', estado:'activo', plan:'completo', notas:''},
+ {nombre:'Inter de Mitente', colores:['#111827','#2563EB'], division:'Segunda', horario:'Lunes 22:00', sede:'Sede Parque', delegado:'Álvaro Prieto', telefono:'644 302 771', email:'alvaro.prieto@ejemplo.com', jugadores:9, temporadas:2, origen:'Web', estado:'activo', plan:'plazos', notas:'Les falta gente y ya llevan dos no presentados. Ofrecerles la bolsa de jugadores libres.'},
+ {nombre:'AC Milanesa', colores:['#B91C1C','#111827'], division:'Primera', horario:'Martes 22:00', sede:'Sede Río', delegado:'Daniel Sanz', telefono:'655 419 236', email:'dani.sanz@ejemplo.com', jugadores:15, temporadas:5, origen:'Boca a boca', estado:'activo', plan:'completo', notas:'Equipo muy competitivo; alguna tarjeta de más.'},
+ {nombre:'Bayern Munchitos', colores:['#DC2626','#F8FAFC'], division:'Segunda', horario:'Miércoles 21:00', sede:'Sede Parque', delegado:'Rubén Gil', telefono:'666 781 302', email:'ruben.gil@ejemplo.com', jugadores:12, temporadas:1, origen:'Instagram', estado:'activo', plan:'plazos', notas:'Primera temporada en la liga.'},
+ {nombre:'Borussia Mojito', colores:['#FACC15','#111827'], division:'Primera', horario:'Jueves 20:00', sede:'Sede Río', delegado:'Iván Moreno', telefono:'677 120 845', email:'ivan.moreno@ejemplo.com', jugadores:14, temporadas:3, origen:'Instagram', estado:'activo', plan:'completo', notas:'Muy activos en redes, nos etiquetan en cada partido.'},
+ {nombre:'Aston Birra', colores:['#7F1D1D','#7DD3FC'], division:'Veteranos +35', horario:'Domingo 10:00', sede:'Sede Parque', delegado:'Paco Romero', telefono:'688 403 519', email:'paco.romero@ejemplo.com', jugadores:16, temporadas:7, origen:'Boca a boca', estado:'activo', plan:'completo', notas:'Fundadores de la categoría de veteranos.'},
+ {nombre:'Patético de Madrid', colores:['#C81E1E','#1E3A8A'], division:'Segunda', horario:'Lunes 21:00', sede:'Sede Río', delegado:'Carlos Navas', telefono:'699 254 108', email:'carlos.navas@ejemplo.com', jugadores:11, temporadas:2, origen:'Web', estado:'activo', plan:'pendiente', notas:'Suelen pagar tarde, pero acaban pagando.'},
+ {nombre:'Deportivo La Birra', colores:['#1E40AF','#FFFFFF'], division:'Veteranos +35', horario:'Domingo 11:30', sede:'Sede Parque', delegado:'Luis Ortega', telefono:'610 932 476', email:'luis.ortega@ejemplo.com', jugadores:13, temporadas:4, origen:'Boca a boca', estado:'activo', plan:'plazos', notas:''},
+ {nombre:'Galácticos de Usera', colores:['#FFFFFF','#6D28D9'], division:'Primera', horario:'Viernes 21:00', sede:'Sede Río', delegado:'Kevin Ramos', telefono:'621 667 390', email:'kevin.ramos@ejemplo.com', jugadores:13, temporadas:1, origen:'Web', estado:'activo', plan:'completo', notas:'Entraron a mitad de temporada ocupando la plaza libre de Primera.'},
+ {nombre:'Unión Tapas', colores:['#EA580C','#111827'], division:'Mixta', horario:'Sábado 12:00', sede:'Sede Parque', delegado:'Lucía Herrero', telefono:'632 145 873', email:'lucia.herrero@ejemplo.com', jugadores:12, temporadas:2, origen:'Instagram', estado:'activo', plan:'pendiente', notas:'Organizan el tercer tiempo en el bar de la sede. Posible patrocinio.'},
+ {nombre:'CD Resaca', colores:['#15803D','#FFFFFF'], division:'Segunda', horario:'Jueves 22:00', sede:'Sede Parque', delegado:'Hugo Campos', telefono:'643 590 214', email:'hugo.campos@ejemplo.com', jugadores:10, temporadas:3, origen:'Boca a boca', estado:'activo', plan:'moroso', notas:'Deben el 2º plazo y el arbitraje de este mes.'},
+ {nombre:'Sporting de Gimnasio', colores:['#16A34A','#0F172A'], division:'Mixta', horario:'Sábado 13:30', sede:'Sede Parque', delegado:'Irene Vidal', telefono:'654 871 032', email:'irene.vidal@ejemplo.com', jugadores:14, temporadas:2, origen:'Web', estado:'activo', plan:'plazos', notas:'Equipo de un gimnasio del barrio.'},
+ {nombre:'Nottingham Prisa', colores:['#DC2626','#FFFFFF'], division:'Veteranos +35', horario:'Domingo 12:00', sede:'Sede Río', delegado:'Juan Carlos Pardo', telefono:'665 304 781', email:'jc.pardo@ejemplo.com', jugadores:12, temporadas:5, origen:'Boca a boca', estado:'activo', plan:'completo', notas:''},
+ {nombre:'Olimpique de Barrio', colores:['#38BDF8','#FFFFFF'], division:'Segunda', horario:'Martes 20:00', sede:'Sede Parque', delegado:'Mario Lozano', telefono:'676 412 590', email:'mario.lozano@ejemplo.com', jugadores:13, temporadas:1, origen:'Instagram', estado:'activo', plan:'completo', notas:''},
+ {nombre:'Juventus de Vallecas', colores:['#F8FAFC','#111827'], division:'Primera', horario:'Miércoles 22:00', sede:'Sede Río', delegado:'Óscar Benítez', telefono:'687 230 649', email:'oscar.benitez@ejemplo.com', jugadores:14, temporadas:4, origen:'Boca a boca', estado:'activo', plan:'plazos', notas:''},
+ {nombre:'Los Veteranos del 92', colores:['#6B7280','#FACC15'], division:'Veteranos +35', horario:'Domingo 09:00', sede:'Sede Río', delegado:'Fernando Rubio', telefono:'698 571 302', email:'fernando.rubio@ejemplo.com', jugadores:15, temporadas:10, origen:'Boca a boca', estado:'activo', plan:'completo', notas:'Décima temporada con nosotros: preparar un detalle de aniversario.'},
+ {nombre:'FC Barrigona', colores:['#1E3A8A','#9F1239'], division:'Veteranos +35', horario:'Sábado 10:00', sede:'Sede Parque', delegado:'Antonio Delgado', telefono:'612 845 937', email:'antonio.delgado@ejemplo.com', jugadores:11, temporadas:3, origen:'Web', estado:'activo', plan:'plazos', notas:''},
+ {nombre:'Oficina Norte FC', colores:['#0F2A5F','#06B6D4'], division:'Mixta', horario:'Jueves 19:00', sede:'Sede Río', delegado:'Elena Castro', telefono:'623 718 405', email:'elena.castro@ejemplo.com', jugadores:16, temporadas:1, origen:'Empresa', estado:'activo', plan:'completo', notas:'Equipo de empresa: la factura va a nombre de la compañía, no de la delegada.'},
+ {nombre:'Manchester Sitty', colores:['#7DD3FC','#0F172A'], division:'Segunda', horario:'Lunes 20:00', sede:'Sede Parque', delegado:'Jorge Muñoz', telefono:'634 902 183', email:'jorge.munoz@ejemplo.com', jugadores:0, temporadas:3, origen:'Boca a boca', estado:'baja', motivoBaja:'Se fueron a otra liga más barata', notas:'Intentar recuperarlos con descuento por pronto pago.'},
+ {nombre:'Bayer Leverkusada', colores:['#B91C1C','#111827'], division:'Primera', horario:'Viernes 21:00', sede:'Sede Río', delegado:'Raúl Domínguez', telefono:'645 207 316', email:'raul.dominguez@ejemplo.com', jugadores:0, temporadas:2, origen:'Instagram', estado:'baja', motivoBaja:'No completaban plantilla', notas:''},
+ {nombre:'Sparta Pachanga', colores:['#881337','#FFFFFF'], division:'Mixta', horario:'Sábado 12:00', sede:'Sede Parque', delegado:'Sara Molina', telefono:'656 340 829', email:'sara.molina@ejemplo.com', jugadores:0, temporadas:2, origen:'Web', estado:'baja', motivoBaja:'Cambio de horario laboral de varios jugadores', notas:'Preguntar en enero si pueden volver en la 2ª vuelta.'},
+ {nombre:'Real Sociedad Anónima', colores:['#1D4ED8','#F8FAFC'], division:'Veteranos +35', horario:'Domingo 12:00', sede:'Sede Río', delegado:'Miguel Ángel Soto', telefono:'667 593 140', email:'miguelangel.soto@ejemplo.com', jugadores:0, temporadas:4, origen:'Boca a boca', estado:'baja', motivoBaja:'Muchas lesiones; se toman un año de descanso', notas:''}
+];
+
+const LEADS_RAW = [
+ {nombre:'Startup United', contacto:'Nuria Calvo', telefono:'645 238 917', origen:'Web', division:'Mixta', etapa:'info', dias:-6, notas:'Equipo de una empresa tecnológica. Quieren la factura a nombre de la empresa.'},
+ {nombre:'Erasmus FC', contacto:'Luca Bianchi', telefono:'656 803 421', origen:'Instagram', division:'Mixta', etapa:'nuevo', dias:-1, notas:'Estudiantes de intercambio. Preguntan si se puede pagar por meses.'},
+ {nombre:'Peña El Rondo', contacto:'Ramón Vera', telefono:'667 491 038', origen:'Boca a boca', division:'Veteranos +35', etapa:'prueba', dias:-10, notas:'Jugaron un amistoso de prueba el domingo y les gustó.'},
+ {nombre:'Racing de Bar', contacto:'Diego Peña', telefono:'678 105 362', origen:'Web', division:'Mixta', etapa:'info', dias:-12, notas:'Les mandé tarifas hace casi dos semanas; no contestan.'},
+ {nombre:'CD Los Pibes', contacto:'Facundo Ríos', telefono:'689 370 254', origen:'Instagram', division:'Segunda', etapa:'nuevo', dias:-2, notas:'Segunda está llena: ofrecer lista de espera o Mixta.'},
+ {nombre:'Galácticos de Usera', contacto:'Kevin Ramos', telefono:'621 667 390', origen:'Web', division:'Primera', etapa:'inscrito', dias:-45, notas:'Ocuparon la plaza libre de Primera.', teamId:'e11'},
+ {nombre:'Atlético Sobremesa', contacto:'Bea Lorenzo', telefono:'613 592 870', origen:'Web', division:'Primera', etapa:'perdido', dias:-30, motivo:'Precio', notas:'Les parecía cara la inscripción.'},
+ {nombre:'Dinamo de Kiosko', contacto:'Sonia Prados', telefono:'624 817 053', origen:'Boca a boca', division:'Mixta', etapa:'perdido', dias:-20, motivo:'Horario', notas:'Solo podían jugar entre semana por la mañana.'}
+];
+
+const EXTRA_ACTS = [
+ ['e4','incidencia',-24,'No presentado en la jornada 6. Primer aviso.'],
+ ['e4','incidencia',-10,'No presentado en la jornada 8. Segundo aviso: a la tercera hay sanción.'],
+ ['e4','whatsapp',-9,'Álvaro dice que buscan 3 jugadores. Le paso la bolsa de libres.'],
+ ['e5','incidencia',-4,'Roja directa al dorsal 7 por protestar. Comité: 2 partidos de sanción.'],
+ ['e9','email',-15,'Enviado recordatorio del 2º plazo.'],
+ ['e9','llamada',-5,'Carlos promete pagar la semana que viene.'],
+ ['e13','whatsapp',-8,'Recordatorio del 2º plazo y del arbitraje de este mes.'],
+ ['e13','incidencia',-3,'Llegaron sin pagar el arbitraje y el árbitro tardó 20 minutos en empezar.'],
+ ['e12','llamada',-7,'Lucía propone que el bar de la sede patrocine la categoría Mixta.'],
+ ['e1','nota',-20,'Quieren reservar plaza ya para el torneo de Navidad.'],
+ ['e18','llamada',-12,'Fernando confirma que siguen el año que viene: será su décima temporada.'],
+ ['e20','email',-18,'Factura enviada a nombre de la empresa (Oficina Norte S.L.).'],
+ ['e7','whatsapp',-2,'Piden mover el partido del jueves porque coincide con la Champions.'],
+ ['e2','llamada',-14,'Marta pregunta si podemos hacer contenido conjunto en Instagram.'],
+ ['e11','nota',-40,'Alta desde captación: ocupan la plaza libre de Primera.'],
+ ['e6','whatsapp',-11,'Rubén pregunta cómo funciona el ranking de deportividad.'],
+ ['e14','email',-6,'Faltan las fichas de 2 jugadoras nuevas.'],
+ ['e21','llamada',-70,'Llamada de renovación: no siguen, se van a otra liga más barata.'],
+ ['e22','llamada',-75,'Llamada de renovación: no consiguen completar plantilla.'],
+ ['e23','email',-68,'Comunican la baja por cambio de horario laboral.'],
+ ['e24','llamada',-80,'Llamada de renovación: se toman un año de descanso.']
+];
+
+const SEED_TASKS = [
+ ['e9','Cobro','Cobrar el 2º plazo (260 €) a Patético de Madrid',-6,false],
+ ['e13','Cobro','Cobrar 2º plazo y arbitraje del mes a CD Resaca',-2,false],
+ ['e12','Cobro','Recordar el 2º plazo a Unión Tapas',0,false],
+ ['e4','Llamada','Llamar a Álvaro: ¿completan plantilla o hay riesgo de baja?',-1,false],
+ ['e5','Documentación','Comunicar al delegado la sanción de 2 partidos',0,false],
+ ['e20','Campo','Confirmar campo de la próxima jornada con Oficina Norte',1,false],
+ [null,'Llamada','Llamar a Peña El Rondo tras el partido de prueba',1,false],
+ ['e21','Renovación','Recuperar a Manchester Sitty: ofrecer 10 % por pronto pago',2,false],
+ ['e14','Documentación','Recibir las fichas de las 2 jugadoras nuevas',3,false],
+ ['e7','Otro','Pedir foto del equipo para Instagram',4,false],
+ [null,'Otro','Enviar el calendario de la 2ª vuelta a todos los delegados',5,false],
+ ['e18','Renovación','Preparar detalle por la 10ª temporada de Los Veteranos del 92',8,false],
+ ['e23','Renovación','Preguntar a Sparta Pachanga si vuelven en la 2ª vuelta',20,false],
+ ['e2','Llamada','Hablar con Marta sobre contenido conjunto en Instagram',12,false],
+ ['e1','Otro','Reservar plaza del torneo de Navidad',-8,true],
+ ['e11','Documentación','Dar de alta las fichas de Galácticos',-38,true]
+];
+
+function buildSeed(){
+  const teams=[], acts=[], tasks=[], leads=[];
+  let n=0;
+  const act = (teamId,tipo,fecha,texto,importe=0,cat=null) => acts.push({id:'a'+(++n), teamId, tipo, fecha, texto, importe, cat});
+  const mesDe = k => MESES[new Date(TODAY.getFullYear(), TODAY.getMonth()+k, 1).getMonth()];
+  TEAMS_RAW.forEach((r,i) => {
+    const id = 'e'+(i+1);
+    const {plan, ...rest} = r;
+    teams.push({id, ...rest, cuota: r.estado==='activo' ? CUOTA : 0});
+    const d1 = 2 + (i*3) % 9;              // día del mes en que suele pagar (2-10)
+    if(r.estado === 'activo'){
+      const nuevoEnTemporada = id === 'e11';
+      const kIns = nuevoEnTemporada ? -1 : (plan==='completo' && i%2===0 ? -3 : -2);
+      if(plan === 'completo'){
+        act(id,'pago',inMonth(kIns,d1+12),'Inscripción temporada '+SEASON+' · pago único',CUOTA,'inscripcion');
+      } else {
+        act(id,'pago',inMonth(kIns,d1+12),'Inscripción '+SEASON+' · 1er plazo',CUOTA/2,'inscripcion');
+        if(plan === 'plazos') act(id,'pago',inMonth(0,d1),'Inscripción '+SEASON+' · 2º plazo',CUOTA/2,'inscripcion');
+      }
+      for(let k = nuevoEnTemporada ? -1 : -2; k <= 0; k++){
+        if(k===0 && plan==='moroso') continue;
+        const day = d1 + 1;
+        if(k===0 && day > TODAY.getDate()) continue;   // aún no le toca pagar este mes
+        act(id,'pago',inMonth(k,day),'Arbitrajes y campo · '+mesDe(k),ARBITRAJE,'arbitraje');
+      }
+      if(r.temporadas > 1 && i%3 !== 2) act(id,'pago',inMonth(i%2 ? -5 : -4, 8 + i%15),'Torneo de verano',150,'torneo');
+    } else {
+      if(i%2===0) act(id,'pago',inMonth(-5, 12 + i%8),'Torneo de verano',150,'torneo');
+    }
+  });
+  EXTRA_ACTS.forEach(([t,tipo,d,txt]) => act(t,tipo,addDays(d),txt));
+  SEED_TASKS.forEach(([teamId,tipo,titulo,d,hecha],i) => tasks.push({id:'t'+(i+1), teamId, tipo, titulo, fecha:addDays(d), hecha}));
+  LEADS_RAW.forEach((l,i) => { const {dias,...rest}=l; leads.push({id:'l'+(i+1), ...rest, fecha:addDays(dias)}); });
+  return {teams, acts, tasks, leads, v:1};
+}
+
+/* ---------- estado ---------- */
+let DB;
+function load(){
+  try { const raw = localStorage.getItem(STORAGE_KEY); if(raw){ const d = JSON.parse(raw); if(d && d.v===1 && d.teams) return d; } } catch(e){}
+  return buildSeed();
+}
+function save(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch(e){} }
+DB = load();
+
+const team = id => DB.teams.find(t => t.id === id);
+function stats(t){
+  const a = DB.acts.filter(x => x.teamId === t.id).sort((x,y) => y.fecha.localeCompare(x.fecha));
+  const pagos = a.filter(x => x.tipo==='pago');
+  const ins = pagos.filter(x => x.cat==='inscripcion').reduce((s,x) => s+x.importe, 0);
+  const pend = Math.max(0, (t.cuota||0) - ins);
+  const np = a.filter(x => x.tipo==='incidencia' && /no presentado/i.test(x.texto)).length;
+  const last = a[0] ? a[0].fecha : null;
+  const risks = [];
+  if(t.estado === 'activo'){
+    if(pend > 0) risks.push('Debe '+eur(pend)+' de la inscripción');
+    if(np >= 2) risks.push(np+' no presentados');
+    if(t.jugadores < 11) risks.push('Solo '+t.jugadores+' jugadores');
+  }
+  return {acts:a, ins, pend, np, last, risks, total: pagos.reduce((s,x)=>s+x.importe,0)};
+}
+function kpis(){
+  const activos = DB.teams.filter(t => t.estado==='activo');
+  const bajas = DB.teams.filter(t => t.estado==='baja');
+  const renovaron = activos.filter(t => t.temporadas > 1).length;
+  const pagos = DB.acts.filter(a => a.tipo==='pago');
+  const mesAnt = (() => { const d=new Date(TODAY.getFullYear(), TODAY.getMonth()-1, 1); return iso(d).slice(0,7); })();
+  const ingMes = pagos.filter(a => monthKey(a.fecha)===thisMonth).reduce((s,a)=>s+a.importe,0);
+  const ingAnt = pagos.filter(a => monthKey(a.fecha)===mesAnt).reduce((s,a)=>s+a.importe,0);
+  const deudores = activos.map(t => ({t, s:stats(t)})).filter(x => x.s.pend > 0);
+  return {
+    activos: activos.length, plazas: Object.values(PLAZAS).reduce((a,b)=>a+b,0), bajas: bajas.length,
+    renov: renovaron + bajas.length ? Math.round(renovaron*100/(renovaron+bajas.length)) : 100,
+    ingMes, ingAnt, pend: deudores.reduce((s,x)=>s+x.s.pend,0), deudores: deudores.length
+  };
+}
+
+/* ---------- iconos ---------- */
+const I = {
+  panel:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 9h8V3h-8z"/>',
+  teams:'<path d="M8 3 4 5.5 2 10l3 1.5V21h14v-9.5L22 10l-2-4.5L16 3c-.5 1.8-2 3-4 3S8.5 4.8 8 3z"/>',
+  tasks:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  funnel:'<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  warn:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/>',
+  wallet:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h2M2 10h20M6 6V4h12v2"/>',
+  door:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M10 12h11M18 9l3 3-3 3"/>',
+  wa:'<path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1.3-1.2 2 1-.4 1.6c-3.5.5-8-4-7.5-7.5L10.5 7.5l1 2z"/>',
+  note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>', arrowL:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10.5 16 10M18 19l-3.5-4.5M6 19l3.5-4.5M3 10.5 8 10"/>'
+};
+const ic = (k, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[k]}</svg>`;
+
+function initials(name){
+  const skip = ['de','la','del','el','los','las','fc','cd','ac'];
+  const w = name.replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(x => x && !skip.includes(x.toLowerCase()));
+  return (w.length ? w : name.split(' ')).slice(0,2).map(x => x[0]).join('').toUpperCase();
+}
+function crest(t, size=40){
+  const [a,b] = t.colores || ['#9CA3AF','#E5E7EB'];
+  const h = Math.round(size*1.15);
+  return `<svg class="crest" width="${size}" height="${h}" viewBox="0 0 40 46" aria-hidden="true">
+    <path d="M20 1.5 2.5 6.5V22c0 11.5 7.6 18.6 17.5 22.5V1.5z" fill="${a}"/>
+    <path d="M20 1.5 37.5 6.5V22c0 11.5-7.6 18.6-17.5 22.5V1.5z" fill="${b}"/>
+    <path d="M20 1.5 37.5 6.5V22c0 11.5-7.6 18.6-17.5 22.5C10.1 40.6 2.5 33.5 2.5 22V6.5z" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>
+    <circle cx="20" cy="21" r="9.5" fill="#fff" stroke="rgba(0,0,0,.18)"/>
+    <text x="20" y="24.6" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="10" fill="#14201B">${esc(initials(t.nombre))}</text>
+  </svg>`;
+}
+const divClass = d => 'div-' + String(d).split(' ')[0];
+const chipDiv = d => `<span class="chip ${divClass(d)}">${esc(d)}</span>`;
+function chipEstado(t, s){
+  if(t.estado==='baja') return '<span class="chip dot st-baja">No renovó</span>';
+  if(s && s.risks.length) return '<span class="chip dot st-riesgo">En riesgo</span>';
+  return '<span class="chip dot st-activo">Activo</span>';
+}
+const whenCls = s => { const n=diffDays(s); return n<0 ? 'late' : n===0 ? 'today' : 'soon'; };
+
+/* ---------- navegación ---------- */
+const ROUTES = {
+  panel:{l:'Panel', i:'panel', r:renderPanel},
+  equipos:{l:'Equipos', i:'teams', r:renderTeams},
+  seguimientos:{l:'Seguimientos', i:'tasks', r:renderTasks},
+  captacion:{l:'Captación', i:'funnel', r:renderPipeline}
+};
+const UI = {div:'Todas', estado:'todos', q:'', showDone:false, tab:'historial', openTeam:null};
+function route(){ const h = location.hash.replace('#',''); return ROUTES[h] ? h : 'panel'; }
+
+function renderNav(){
+  const r = route();
+  const pendientes = DB.tasks.filter(t => !t.hecha && diffDays(t.fecha) <= 0).length;
+  const nuevos = DB.leads.filter(l => ['nuevo','info','prueba'].includes(l.etapa)).length;
+  const counts = {seguimientos:pendientes, captacion:nuevos};
+  document.getElementById('nav').innerHTML = Object.entries(ROUTES).map(([k,v]) =>
+    `<a href="#${k}" class="${k===r?'on':''}" title="${v.l}">${ic(v.i)}<span class="lbl">${v.l}</span>${counts[k] ? `<span class="count">${counts[k]}</span>` : ''}</a>`).join('');
+  const start = new Date(TODAY.getMonth()>=7 ? TODAY.getFullYear() : TODAY.getFullYear()-1, 8, 15);
+  const end = new Date(start.getFullYear()+1, 5, 1);
+  const pct = Math.max(0, Math.min(100, Math.round((TODAY-start)*100/(end-start))));
+  const jornada = Math.max(1, Math.min(30, Math.round((TODAY-start)/(7*864e5))));
+  document.getElementById('season').innerHTML = `<div class="l">Temporada</div><div class="v">${SEASON} · Jornada ${jornada}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="t">${pct}% de la temporada jugada</div>
+    <button class="reset" data-act="reset">Restablecer datos de demo</button>`;
+}
+function topbar(title, sub, actions=''){
+  return `<div class="top"><div><h1>${title}</h1><div class="sub">${sub}</div></div>
+    <div class="actions"><label class="search">${ic('search')}<input id="q" type="search" placeholder="Buscar equipo o delegado…" value="${esc(UI.q)}" autocomplete="off"></label>${actions}</div></div>`;
+}
+function render(){
+  renderNav();
+  const r = route();
+  document.getElementById('main').innerHTML = ROUTES[r].r();
+  document.title = ROUTES[r].l + ' · Vestuario CRM';
+  if(UI.openTeam) renderDrawer();
+}
+
+/* ---------- PANEL ---------- */
+function renderPanel(){
+  const k = kpis();
+  const delta = k.ingAnt ? Math.round((k.ingMes-k.ingAnt)*100/k.ingAnt) : 0;
+  const hoy = DB.tasks.filter(t => !t.hecha && diffDays(t.fecha) <= 0).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const prox = DB.tasks.filter(t => !t.hecha && diffDays(t.fecha) > 0 && diffDays(t.fecha) <= 7).length;
+  const riesgo = DB.teams.filter(t => t.estado==='activo').map(t => ({t, s:stats(t)})).filter(x => x.s.risks.length).sort((a,b)=>b.s.risks.length-a.s.risks.length);
+  const recent = [...DB.acts].sort((a,b)=>b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0,7);
+  const mes = MESES[TODAY.getMonth()];
+  return topbar('Panel de la liga', `Hola 👋 Hoy es ${TODAY.getDate()} de ${mes}. Tienes ${hoy.length} seguimientos para hoy o atrasados.`,
+      `<button class="btn primary" data-act="new-team">${ic('plus')}Nuevo equipo</button>`) + `
+  <section class="kpis">
+    <div class="kpi"><div class="lab">${ic('users')}Equipos activos</div><div class="num">${k.activos}<small>/ ${k.plazas}</small></div>
+      <div class="foot"><b>${Math.round(k.activos*100/k.plazas)}%</b> de las plazas ocupadas</div></div>
+    <div class="kpi"><div class="lab">${ic('euro')}Ingresos de ${mes}</div><div class="num">${eur(k.ingMes)}</div>
+      <div class="foot"><span class="${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</span> frente al mes anterior</div></div>
+    <div class="kpi warn"><div class="lab">${ic('wallet')}Cuotas pendientes</div><div class="num">${eur(k.pend)}</div>
+      <div class="foot"><b>${k.deudores}</b> equipos sin pagar toda la inscripción</div></div>
+    <div class="kpi"><div class="lab">${ic('door')}No volvieron</div><div class="num">${k.bajas}<small>equipos</small></div>
+      <div class="foot">Tasa de renovación: <b>${k.renov}%</b></div></div>
+  </section>
+  <section class="grid2">
+    <div class="stack">
+      <div class="card"><div class="card-h"><h3>Para hoy</h3><span class="hint">${prox} más en los próximos 7 días</span>
+        <a class="btn sm ghost r" href="#seguimientos">Ver todos ${ic('arrowR')}</a></div>
+        <div class="card-b"><div class="list">${hoy.length ? hoy.map(taskRow).join('') : '<div class="empty">Nada pendiente para hoy. ¡A disfrutar del partido!</div>'}</div></div></div>
+      <div class="card"><div class="card-h"><h3>Equipos en riesgo</h3><span class="hint">deudas, bajas de jugadores o no presentados</span></div>
+        <div class="card-b"><div class="list">${riesgo.length ? riesgo.map(({t,s}) => `
+          <div class="row click" data-act="open-team" data-id="${t.id}">${crest(t,30)}
+            <div class="grow"><div class="t1">${esc(t.nombre)}</div><div class="t2">${esc(s.risks.join(' · '))}</div></div>
+            <span class="chip dot st-riesgo">${s.risks.length} ${s.risks.length>1?'alertas':'alerta'}</span></div>`).join('') : '<div class="empty">Ningún equipo en riesgo.</div>'}</div></div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-h"><h3>Ingresos 6 meses</h3><div class="legend r">
+        <span><i style="background:var(--pitch-3)"></i>Inscripciones</span><span><i style="background:#9CC9B5"></i>Arbitrajes</span><span><i style="background:var(--lime)"></i>Torneos</span></div></div>
+        <div class="card-b">${revenueChart()}</div></div>
+      <div class="card"><div class="card-h"><h3>Ocupación por categoría</h3></div><div class="card-b divbars">${divBars()}</div></div>
+      <div class="card"><div class="card-h"><h3>Última actividad</h3></div>
+        <div class="card-b"><div class="list">${recent.map(a => { const t=team(a.teamId); return `
+          <div class="row click" data-act="open-team" data-id="${a.teamId}">${t?crest(t,26):''}
+            <div class="grow"><div class="t1">${t?esc(t.nombre):''} <span class="chip" style="color:${ACT[a.tipo].c};margin-left:4px">${ACT[a.tipo].l}</span></div><div class="t2">${esc(a.texto)}</div></div>
+            ${a.importe ? `<span class="money" style="color:var(--green)">+${eur(a.importe)}</span>` : ''}<span class="when soon">${rel(a.fecha)}</span></div>`; }).join('')}</div></div></div>
+    </div>
+  </section>`;
+}
+function revenueChart(){
+  const months = [];
+  for(let k=-5;k<=0;k++){ const d=new Date(TODAY.getFullYear(), TODAY.getMonth()+k, 1); months.push({key:iso(d).slice(0,7), l:MES_C[d.getMonth()]}); }
+  const sum = (key,cat) => DB.acts.filter(a => a.tipo==='pago' && monthKey(a.fecha)===key && (cat==='otros' ? !['inscripcion','arbitraje'].includes(a.cat) : a.cat===cat)).reduce((s,a)=>s+a.importe,0);
+  const data = months.map(m => ({...m, ins:sum(m.key,'inscripcion'), arb:sum(m.key,'arbitraje'), oth:sum(m.key,'otros')}));
+  const max = Math.max(1000, ...data.map(d => d.ins+d.arb+d.oth));
+  const step = max > 8000 ? 2500 : max > 4000 ? 1000 : 500;
+  const top = Math.ceil(max/step)*step;
+  const W=520, H=220, L=44, B=28, T=14, cw=(W-L-10)/data.length, bw=Math.min(46, cw*0.56);
+  const y = v => H-B - (v/top)*(H-B-T);
+  let g = '';
+  for(let v=0; v<=top; v+=step){ g += `<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE9E0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7A867F">${v>=1000 ? (v/1000)+'k' : v}</text>`; }
+  data.forEach((d,i) => {
+    const x = L + i*cw + (cw-bw)/2; let base = 0;
+    [['ins','#1D6A4D'],['arb','#9CC9B5'],['oth','#C8F031']].forEach(([k,c]) => {
+      if(!d[k]) return; const y1=y(base+d[k]), y0=y(base);
+      g += `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1)}" fill="${c}" rx="3"><title>${d.l}: ${eur(d[k])}</title></rect>`; base += d[k];
+    });
+    const tot = d.ins+d.arb+d.oth, cur = d.key===thisMonth;
+    g += `<text x="${x+bw/2}" y="${y(tot)-6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14201B">${tot ? eur(tot).replace(' €','') : ''}</text>`;
+    g += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="${cur?700:500}" fill="${cur?'#14201B':'#7A867F'}">${d.l}${cur?' ·':''}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos por mes">${g}</svg>`;
+}
+function divBars(){
+  const cols = {Primera:'#2F6FEB', Segunda:'#7A5AF8', 'Veteranos +35':'#E9A21F', Mixta:'#14A38B'};
+  return DIVS.map(d => { const n = DB.teams.filter(t => t.estado==='activo' && t.division===d).length;
+    return `<div class="b"><span>${d}</span><div class="track"><i style="width:${n*100/PLAZAS[d]}%;background:${cols[d]}"></i></div><span class="n">${n}/${PLAZAS[d]}</span></div>`; }).join('');
+}
+function taskRow(t){
+  const tm = t.teamId ? team(t.teamId) : null;
+  return `<div class="row ${t.hecha?'done':''}">
+    <button class="check ${t.hecha?'on':''}" data-act="toggle-task" data-id="${t.id}" aria-label="Marcar como hecha">${ic('check')}</button>
+    <div class="grow"><div class="t1">${esc(t.titulo)}</div><div class="t2">${tm ? `<span style="cursor:pointer" data-act="open-team" data-id="${tm.id}">${esc(tm.nombre)}</span> · ` : 'Toda la liga · '}${esc(t.tipo)}</div></div>
+    <span class="when ${whenCls(t.fecha)}">${rel(t.fecha)}</span></div>`;
+}
+
+/* ---------- EQUIPOS ---------- */
+function renderTeams(){
+  const q = UI.q.trim().toLowerCase();
+  const list = DB.teams.map(t => ({t, s:stats(t)})).filter(({t,s}) => {
+    if(UI.div !== 'Todas' && t.division !== UI.div) return false;
+    if(UI.estado === 'activo' && t.estado !== 'activo') return false;
+    if(UI.estado === 'riesgo' && !s.risks.length) return false;
+    if(UI.estado === 'baja' && t.estado !== 'baja') return false;
+    if(q && !(t.nombre+' '+t.delegado+' '+t.email+' '+t.telefono).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b) => (a.t.estado===b.t.estado ? 0 : a.t.estado==='activo' ? -1 : 1) || a.t.nombre.localeCompare(b.t.nombre,'es'));
+  return topbar('Equipos', `${DB.teams.length} equipos en la base de datos · cada equipo es un cliente y su delegado es el contacto`,
+      `<button class="btn primary" data-act="new-team">${ic('plus')}Nuevo equipo</button>`) + `
+  <div class="filters">
+    <div class="seg">${['Todas',...DIVS].map(d => `<button class="${UI.div===d?'on':''}" data-act="f-div" data-v="${d}">${d==='Todas'?'Todas':d}</button>`).join('')}</div>
+    <select data-act="f-estado" aria-label="Filtrar por estado">
+      ${[['todos','Todos los estados'],['activo','Activos'],['riesgo','En riesgo'],['baja','No renovaron']].map(([v,l]) => `<option value="${v}" ${UI.estado===v?'selected':''}>${l}</option>`).join('')}
+    </select>
+    <span class="res">${list.length} resultado${list.length===1?'':'s'}</span>
+  </div>
+  <div class="teams">${list.length ? list.map(({t,s}) => teamCard(t,s)).join('') : '<div class="empty card" style="grid-column:1/-1">No hay equipos que coincidan con la búsqueda.</div>'}</div>`;
+}
+function teamCard(t,s){
+  const pct = t.cuota ? Math.round(s.ins*100/t.cuota) : 0;
+  return `<article class="card team ${t.estado==='baja'?'is-baja':''}" data-act="open-team" data-id="${t.id}">
+    <div class="stripe" style="background:linear-gradient(90deg,${t.colores[0]} 50%,${t.colores[1]} 50%)"></div>
+    <div class="h">${crest(t,42)}<div style="min-width:0"><div class="name">${esc(t.nombre)}</div><div class="del">${esc(t.delegado)} · ${esc(t.telefono)}</div></div></div>
+    <div class="meta">${chipDiv(t.division)}${chipEstado(t,s)}<span class="chip">${esc(t.horario)}</span></div>
+    ${t.estado==='activo' ? `<div class="pay"><span>Inscripción ${SEASON}</span><b>${eur(s.ins)} / ${eur(t.cuota)}</b></div>
+      <div class="meter ${pct<100?'part':''}"><i style="width:${pct}%"></i></div>` :
+      `<div class="pay"><span>Motivo de la baja</span></div><div style="font-size:13.5px">${esc(t.motivoBaja||'—')}</div>`}
+    ${s.risks.length ? `<div class="warn">${ic('warn')}${esc(s.risks.join(' · '))}</div>` : ''}
+  </article>`;
+}
+
+/* ---------- FICHA (drawer) ---------- */
+function openTeam(id, tab='historial'){ UI.openTeam=id; UI.tab=tab; renderDrawer(); }
+function closeDrawer(){ UI.openTeam=null; const d=document.getElementById('drawer'); d.classList.remove('on'); d.setAttribute('aria-hidden','true'); document.getElementById('scrim').classList.remove('on'); }
+function renderDrawer(){
+  const t = team(UI.openTeam); if(!t){ closeDrawer(); return; }
+  const s = stats(t);
+  const tasks = DB.tasks.filter(x => x.teamId===t.id).sort((a,b) => (a.hecha-b.hecha) || a.fecha.localeCompare(b.fecha));
+  const d = document.getElementById('drawer');
+  const tabs = [['historial','Historial ('+s.acts.length+')'],['tareas','Seguimientos ('+tasks.filter(x=>!x.hecha).length+')'],['datos','Datos del equipo']];
+  let body = '';
+  if(UI.tab==='historial'){
+    body = `<form class="inline-form" data-form="act">
+      <div class="f-row three">
+        <div class="field"><label>Tipo</label><select name="tipo">${Object.entries(ACT).map(([k,v]) => `<option value="${k}" ${k==='llamada'?'selected':''}>${v.l}</option>`).join('')}</select></div>
+        <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${iso(TODAY)}" required></div>
+        <div class="field"><label>Importe (€)</label><input type="number" name="importe" min="0" step="1" placeholder="Solo pagos"></div>
+      </div>
+      <div class="field" data-paycat style="display:none"><label>Concepto del pago</label><select name="cat">${Object.entries(PAY_CATS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="field"><label>Descripción</label><input name="texto" placeholder="Ej.: Llamada para recordar el 2º plazo" required></div>
+      <div class="f-actions"><button class="btn primary sm" type="submit">${ic('plus')}Registrar</button></div>
+    </form>
+    <div class="tl">${s.acts.length ? s.acts.map(a => `<div class="tl-i" style="--c:${ACT[a.tipo].c}">
+      <div class="h"><b>${ACT[a.tipo].l}</b><span>${fmtDate(a.fecha)} · ${rel(a.fecha)}</span>${a.importe?`<span class="amt">+${eur(a.importe)}</span>`:''}</div>
+      <div class="txt">${esc(a.texto)}</div></div>`).join('') : '<div class="empty">Todavía no hay actividad.</div>'}</div>`;
+  } else if(UI.tab==='tareas'){
+    body = `<form class="inline-form" data-form="task">
+      <div class="field"><label>Qué hay que hacer</label><input name="titulo" placeholder="Ej.: Llamar para confirmar la renovación" required></div>
+      <div class="f-row"><div class="field"><label>Tipo</label><select name="tipo">${TASK_TYPES.map(x=>`<option>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${addDays(1)}" required></div></div>
+      <div class="f-actions"><button class="btn primary sm" type="submit">${ic('plus')}Añadir seguimiento</button></div></form>
+    <div class="list">${tasks.length ? tasks.map(taskRow).join('') : '<div class="empty">Sin seguimientos para este equipo.</div>'}</div>`;
+  } else {
+    body = teamForm(t, 'edit');
+  }
+  d.innerHTML = `<div class="dr-head" style="background:linear-gradient(135deg,var(--pitch) 55%,${t.colores[0]}55)">
+      <button class="icon-btn x" data-act="close" aria-label="Cerrar">${ic('x')}</button>
+      <div class="h">${crest(t,56)}<div><h2>${esc(t.nombre)}</h2><div class="s">Delegado/a: ${esc(t.delegado)} · ${esc(t.sede)} · ${esc(t.horario)}</div></div></div>
+      <div class="chips">${chipDiv(t.division)}${chipEstado(t,s)}<span class="chip">Origen: ${esc(t.origen)}</span></div>
+    </div>
+    <div class="dr-body">
+      <div class="qa">
+        <button class="btn sm" data-act="wa" data-id="${t.id}">${ic('wa')}WhatsApp</button>
+        <button class="btn sm" data-act="quick-pay" data-id="${t.id}">${ic('euro')}Registrar pago</button>
+        <button class="btn sm" data-act="tab" data-v="tareas">${ic('flag')}Nuevo seguimiento</button>
+        ${t.estado==='activo' ? `<button class="btn sm ghost danger" data-act="baja" data-id="${t.id}">${ic('door')}Dar de baja</button>` : `<button class="btn sm lime" data-act="reactivar" data-id="${t.id}">${ic('ball')}Reactivar equipo</button>`}
+      </div>
+      ${s.risks.length ? `<div class="alert">${ic('warn')}<div><b>En riesgo:</b> ${esc(s.risks.join(' · '))}</div></div>` : ''}
+      ${t.estado==='baja' ? `<div class="alert info">${ic('door')}<div><b>No renovó:</b> ${esc(t.motivoBaja||'sin motivo registrado')}</div></div>` : ''}
+      <div class="stats4">
+        <div><div class="l">Temporadas</div><div class="v">${t.temporadas}</div></div>
+        <div><div class="l">Jugadores</div><div class="v">${t.jugadores}</div></div>
+        <div><div class="l">Inscripción</div><div class="v">${t.cuota ? s.ins+'/'+t.cuota+' €' : '—'}</div></div>
+        <div><div class="l">Últ. contacto</div><div class="v">${s.last ? rel(s.last) : '—'}</div></div>
+      </div>
+      <div class="contact"><span>Teléfono</span><b>${esc(t.telefono)}</b><span>Email</span><b>${esc(t.email)}</b><span>Facturado</span><b>${eur(s.total)} en total</b>${t.notas?`<span>Notas</span><div>${esc(t.notas)}</div>`:''}</div>
+      <div class="tabs">${tabs.map(([k,l]) => `<button class="${UI.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>
+      ${body}
+    </div>`;
+  d.classList.add('on'); d.setAttribute('aria-hidden','false');
+  document.getElementById('scrim').classList.add('on');
+}
+function teamForm(t, mode){
+  t = t || {nombre:'', colores:['#1D6A4D','#FFFFFF'], division:'Mixta', horario:'', sede:'Sede Río', delegado:'', telefono:'', email:'', jugadores:12, temporadas:1, origen:'Web', notas:''};
+  const opt = (arr,v) => arr.map(x => `<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  return `<form data-form="${mode==='edit'?'team-edit':'team-new'}" ${mode==='edit'?'class="inline-form"':''}>
+    <div class="field"><label>Nombre del equipo</label><input name="nombre" value="${esc(t.nombre)}" required></div>
+    <div class="f-row"><div class="field"><label>Delegado/a</label><input name="delegado" value="${esc(t.delegado)}" required></div>
+      <div class="field"><label>Teléfono</label><input name="telefono" value="${esc(t.telefono)}"></div></div>
+    <div class="f-row"><div class="field"><label>Email</label><input type="email" name="email" value="${esc(t.email)}"></div>
+      <div class="field"><label>Categoría</label><select name="division">${opt(DIVS,t.division)}</select></div></div>
+    <div class="f-row three"><div class="field"><label>Horario</label><input name="horario" value="${esc(t.horario)}" placeholder="Martes 21:00"></div>
+      <div class="field"><label>Sede</label><select name="sede">${opt(['Sede Río','Sede Parque'],t.sede)}</select></div>
+      <div class="field"><label>Origen</label><select name="origen">${opt(ORIGENES,t.origen)}</select></div></div>
+    <div class="f-row three"><div class="field"><label>Jugadores</label><input type="number" min="0" name="jugadores" value="${t.jugadores}"></div>
+      <div class="field"><label>Color 1</label><input type="color" name="c1" value="${t.colores[0]}" style="height:42px;padding:4px"></div>
+      <div class="field"><label>Color 2</label><input type="color" name="c2" value="${t.colores[1]}" style="height:42px;padding:4px"></div></div>
+    <div class="field"><label>Notas</label><textarea name="notas">${esc(t.notas)}</textarea></div>
+    <div class="f-actions">${mode==='edit' ? '' : '<button type="button" class="btn" data-act="close-modal">Cancelar</button>'}<button class="btn primary" type="submit">${mode==='edit'?'Guardar cambios':'Crear equipo'}</button></div>
+  </form>`;
+}
+
+/* ---------- SEGUIMIENTOS ---------- */
+function renderTasks(){
+  const q = UI.q.trim().toLowerCase();
+  const match = t => { if(!q) return true; const tm = t.teamId ? team(t.teamId) : null; return (t.titulo+' '+(tm?tm.nombre+' '+tm.delegado:'')).toLowerCase().includes(q); };
+  const open = DB.tasks.filter(t => !t.hecha && match(t)).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const groups = [
+    {k:'late', l:'Atrasados', f:t => diffDays(t.fecha) < 0},
+    {k:'today', l:'Hoy', f:t => diffDays(t.fecha) === 0},
+    {k:'week', l:'Próximos 7 días', f:t => diffDays(t.fecha) > 0 && diffDays(t.fecha) <= 7},
+    {k:'later', l:'Más adelante', f:t => diffDays(t.fecha) > 7}
+  ];
+  const done = DB.tasks.filter(t => t.hecha && match(t)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  return topbar('Seguimientos', 'Cobros, renovaciones y llamadas pendientes. Márcalos al terminarlos.',
+      `<button class="btn primary" data-act="new-task">${ic('plus')}Nuevo seguimiento</button>`) + `
+  <div class="board">${groups.map(g => { const items = open.filter(g.f); return `
+    <div class="col c-${g.k}"><div class="col-h"><h4>${g.l}</h4><span class="n">${items.length}</span></div>
+    ${items.length ? items.map(taskCard).join('') : '<div class="empty">Nada por aquí</div>'}</div>`; }).join('')}</div>
+  <div style="margin-top:20px"><button class="btn sm" data-act="toggle-done">${UI.showDone?'Ocultar':'Ver'} completados (${done.length})</button></div>
+  ${UI.showDone ? `<div class="card" style="margin-top:12px"><div class="card-b" style="padding-top:8px"><div class="list">${done.map(taskRow).join('') || '<div class="empty">Aún no hay tareas completadas.</div>'}</div></div></div>` : ''}`;
+}
+function taskCard(t){
+  const tm = t.teamId ? team(t.teamId) : null;
+  return `<div class="task ${t.hecha?'done':''}">
+    <button class="check ${t.hecha?'on':''}" data-act="toggle-task" data-id="${t.id}" aria-label="Marcar como hecha">${ic('check')}</button>
+    <div class="grow"><div class="t1">${esc(t.titulo)}</div>
+      <div class="t2"><span class="tag tag-${esc(t.tipo)}">${esc(t.tipo)}</span>${tm ? `<span class="lnk" data-act="open-team" data-id="${tm.id}">${esc(tm.nombre)}</span>` : '<span>Toda la liga</span>'}<span class="when ${whenCls(t.fecha)}" style="margin-left:auto">${rel(t.fecha)}</span></div></div>
+  </div>`;
+}
+
+/* ---------- CAPTACIÓN ---------- */
+function renderPipeline(){
+  const q = UI.q.trim().toLowerCase();
+  const leads = DB.leads.filter(l => !q || (l.nombre+' '+l.contacto).toLowerCase().includes(q));
+  const abiertos = DB.leads.filter(l => ['nuevo','info','prueba'].includes(l.etapa));
+  const ganados = DB.leads.filter(l => l.etapa==='inscrito').length, perdidos = DB.leads.filter(l => l.etapa==='perdido').length;
+  const conv = ganados+perdidos ? Math.round(ganados*100/(ganados+perdidos)) : 0;
+  const libres = Object.values(PLAZAS).reduce((a,b)=>a+b,0) - DB.teams.filter(t=>t.estado==='activo').length;
+  return topbar('Captación', `Equipos interesados en entrar. Quedan ${libres} plazas libres en la liga.`,
+      `<button class="btn primary" data-act="new-lead">${ic('plus')}Nuevo interesado</button>`) + `
+  <div class="pipe-stats">
+    <div class="card pstat"><div class="l">En negociación</div><div class="v">${abiertos.length} equipos</div></div>
+    <div class="card pstat"><div class="l">Ingresos potenciales</div><div class="v">${eur(abiertos.length*CUOTA)}</div></div>
+    <div class="card pstat"><div class="l">Tasa de conversión</div><div class="v">${conv}%</div></div>
+  </div>
+  <div class="pipe">${STAGES.map((st,si) => { const items = leads.filter(l => l.etapa===st.k); return `
+    <div class="col c-${st.k}"><div class="col-h"><h4>${st.l}</h4><span class="n">${items.length}</span></div>
+    ${items.map(l => leadCard(l,si)).join('') || '<div class="empty">—</div>'}</div>`; }).join('')}</div>`;
+}
+function leadCard(l, si){
+  const abierto = si <= 2;
+  return `<div class="lead">
+    <div class="t1">${esc(l.nombre)}</div>
+    <div class="t2">${esc(l.contacto)} · ${esc(l.telefono)}</div>
+    <div class="ft" style="margin-top:8px">${chipDiv(l.division)}<span class="chip">${esc(l.origen)}</span></div>
+    ${l.notas ? `<div class="note">${esc(l.notas)}</div>` : ''}
+    ${l.etapa==='perdido' ? `<div class="lost">Motivo: ${esc(l.motivo||'—')}</div>` : ''}
+    <div class="ft"><span class="when soon">${rel(l.fecha)}</span><span class="sp"></span>
+      ${abierto && si>0 ? `<button class="icon-btn" title="Etapa anterior" data-act="lead-move" data-id="${l.id}" data-d="-1">${ic('arrowL')}</button>` : ''}
+      ${abierto && si<2 ? `<button class="btn sm" data-act="lead-move" data-id="${l.id}" data-d="1">Avanzar ${ic('arrowR')}</button>` : ''}
+      ${si===2 ? `<button class="btn sm lime" data-act="lead-win" data-id="${l.id}">${ic('check')}Inscribir</button>` : ''}
+      ${l.etapa==='inscrito' && l.teamId ? `<button class="btn sm" data-act="open-team" data-id="${l.teamId}">Ver ficha</button>` : ''}
+    </div>
+    ${abierto ? `<div class="ft"><select data-act="lead-lose" data-id="${l.id}" aria-label="Marcar como perdido"><option value="">Marcar como perdido…</option>${MOTIVOS.map(m=>`<option>${m}</option>`).join('')}</select></div>` : ''}
+  </div>`;
+}
+
+/* ---------- modales ---------- */
+function openModal(title, html){
+  const m = document.getElementById('modal');
+  m.innerHTML = `<div class="modal-h"><h3>${title}</h3><button class="icon-btn x" data-act="close-modal" aria-label="Cerrar">${ic('x')}</button></div><div class="modal-b">${html}</div>`;
+  document.getElementById('scrim').classList.add('on');
+  requestAnimationFrame(() => m.classList.add('on'));
+  const f = m.querySelector('input,select,textarea'); if(f) setTimeout(()=>f.focus(), 60);
+}
+function closeModal(){
+  const m = document.getElementById('modal'); m.classList.remove('on'); m.innerHTML='';
+  if(!UI.openTeam) document.getElementById('scrim').classList.remove('on');
+}
+const WA_TPL = {
+  pago: (t,s) => `¡Hola ${t.delegado.split(' ')[0]}! Te escribo de la Liga Distrito 7 ⚽\nOs queda pendiente ${eur(s.pend||CUOTA/2)} de la inscripción de ${t.nombre}. Podéis pagarlo por Bizum o en la caseta de la sede antes del próximo partido.\n¡Gracias y a por la victoria!`,
+  renovacion: t => `¡Hola ${t.delegado.split(' ')[0]}! Ya estamos preparando la próxima temporada de la Liga Distrito 7. ¿Contamos con ${t.nombre}? Si confirmáis antes de fin de mes, mantenéis vuestro horario (${t.horario}) y tenéis un 10 % de descuento en la inscripción.`,
+  horario: t => `Hola ${t.delegado.split(' ')[0]}, os confirmo el próximo partido de ${t.nombre}: ${t.horario} en la ${t.sede}. Llegad 15 minutos antes para pasar las fichas. ¡Nos vemos en el campo!`,
+  bienvenida: t => `¡Bienvenidos a la Liga Distrito 7, ${t.nombre}! 🎉\nOs paso el reglamento y el calendario. Cualquier duda, me escribes por aquí. ¡Mucha suerte esta temporada!`
+};
+function openWhatsApp(id){
+  const t = team(id), s = stats(t);
+  const def = s.pend > 0 ? 'pago' : t.estado==='baja' ? 'renovacion' : 'horario';
+  openModal('Mensaje de WhatsApp', `
+    <div class="field"><label>Plantilla</label><select id="wa-tpl">
+      ${[['pago','Recordatorio de pago'],['renovacion','Renovación de temporada'],['horario','Confirmar partido'],['bienvenida','Bienvenida']].map(([k,l]) => `<option value="${k}" ${k===def?'selected':''}>${l}</option>`).join('')}
+    </select></div>
+    <div class="wa-preview"><div class="wa-bubble" id="wa-msg">${esc(WA_TPL[def](t,s))}</div></div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px">Para: ${esc(t.delegado)} (${esc(t.telefono)}). En la versión real esto se enviaría con WhatsApp Business; en la demo copias el texto y queda registrado en el historial.</p>
+    <div class="f-actions"><button class="btn" data-act="close-modal">Cancelar</button><button class="btn primary" data-act="wa-send" data-id="${t.id}">${ic('copy')}Copiar y registrar</button></div>`);
+  document.getElementById('wa-tpl').addEventListener('change', e => { document.getElementById('wa-msg').textContent = WA_TPL[e.target.value](t,s); });
+}
+function openTaskModal(){
+  const opts = DB.teams.filter(t=>t.estado==='activo' || DB.tasks.some(x=>x.teamId===t.id)).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  openModal('Nuevo seguimiento', `<form data-form="task-new">
+    <div class="field"><label>Qué hay que hacer</label><input name="titulo" required placeholder="Ej.: Cobrar el arbitraje de diciembre"></div>
+    <div class="field"><label>Equipo</label><select name="teamId"><option value="">Toda la liga</option>${DB.teams.map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select></div>
+    <div class="f-row"><div class="field"><label>Tipo</label><select name="tipo">${TASK_TYPES.map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${addDays(1)}" required></div></div>
+    <div class="f-actions"><button type="button" class="btn" data-act="close-modal">Cancelar</button><button class="btn primary" type="submit">Añadir</button></div></form>`);
+}
+function openLeadModal(){
+  openModal('Nuevo interesado', `<form data-form="lead-new">
+    <div class="field"><label>Nombre del equipo</label><input name="nombre" required></div>
+    <div class="f-row"><div class="field"><label>Contacto</label><input name="contacto" required></div><div class="field"><label>Teléfono</label><input name="telefono"></div></div>
+    <div class="f-row"><div class="field"><label>Categoría</label><select name="division">${DIVS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+    <div class="field"><label>¿Cómo nos conoció?</label><select name="origen">${ORIGENES.map(d=>`<option>${d}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Notas</label><textarea name="notas"></textarea></div>
+    <div class="f-actions"><button type="button" class="btn" data-act="close-modal">Cancelar</button><button class="btn primary" type="submit">Añadir a captación</button></div></form>`);
+}
+function openBajaModal(id){
+  const t = team(id);
+  openModal('Dar de baja', `<form data-form="baja" data-id="${id}">
+    <p style="margin-top:0">${esc(t.nombre)} pasará a "No renovó" y contará en el indicador de equipos que no vuelven.</p>
+    <div class="field"><label>Motivo</label><select name="motivo">${MOTIVOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div class="f-actions"><button type="button" class="btn" data-act="close-modal">Cancelar</button><button class="btn primary" type="submit">Confirmar baja</button></div></form>`);
+}
+
+let toastT;
+function toast(msg){ const el=document.getElementById('toast'); el.innerHTML=ic('check')+esc(msg); el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'), 2400); }
+function commit(msg){ save(); render(); if(msg) toast(msg); }
+
+/* ---------- eventos ---------- */
+let resetArmed = false;
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if(el.tagName === 'SELECT') return;
+  if(a!=='open-team' || el.tagName==='BUTTON' || el.tagName==='SPAN') e.preventDefault();
+  switch(a){
+    case 'open-team': if(team(id)){ closeModal(); openTeam(id); } break;
+    case 'close': closeDrawer(); break;
+    case 'close-modal': closeModal(); break;
+    case 'tab': UI.tab = el.dataset.v; renderDrawer(); break;
+    case 'f-div': UI.div = el.dataset.v; render(); break;
+    case 'toggle-done': UI.showDone = !UI.showDone; render(); break;
+    case 'toggle-task': { const t = DB.tasks.find(x=>x.id===id); t.hecha = !t.hecha; commit(t.hecha ? 'Seguimiento completado' : 'Seguimiento reabierto'); break; }
+    case 'new-team': openModal('Nuevo equipo', teamForm(null,'new')); break;
+    case 'new-task': openTaskModal(); break;
+    case 'new-lead': openLeadModal(); break;
+    case 'wa': openWhatsApp(id); break;
+    case 'wa-send': {
+      const txt = document.getElementById('wa-msg').textContent, sel = document.getElementById('wa-tpl');
+      try { navigator.clipboard && navigator.clipboard.writeText(txt); } catch(err){}
+      DB.acts.push({id:uid('a'), teamId:id, tipo:'whatsapp', fecha:iso(TODAY), texto:'Mensaje enviado: '+sel.options[sel.selectedIndex].text.toLowerCase(), importe:0, cat:null});
+      closeModal(); UI.tab='historial'; commit('Mensaje copiado y registrado'); break;
+    }
+    case 'quick-pay': {
+      UI.tab='historial'; renderDrawer();
+      const f = document.querySelector('[data-form="act"]'); f.tipo.value='pago'; f.cat.value='arbitraje';
+      f.querySelector('[data-paycat]').style.display=''; f.importe.value = ARBITRAJE; f.texto.value = 'Arbitrajes y campo · '+MESES[TODAY.getMonth()]; f.importe.focus(); break;
+    }
+    case 'baja': openBajaModal(id); break;
+    case 'reactivar': { const t=team(id); t.estado='activo'; t.cuota=CUOTA; t.temporadas+=1; t.jugadores = t.jugadores || 12; delete t.motivoBaja;
+      DB.acts.push({id:uid('a'), teamId:id, tipo:'nota', fecha:iso(TODAY), texto:'Vuelven a la liga. ¡Equipo recuperado!', importe:0, cat:null}); commit('Equipo reactivado'); break; }
+    case 'lead-move': { const l = DB.leads.find(x=>x.id===id); const i = STAGES.findIndex(s=>s.k===l.etapa) + Number(el.dataset.d);
+      if(i>=0 && i<=2){ l.etapa = STAGES[i].k; l.fecha = iso(TODAY); commit('Movido a "'+STAGES[i].l+'"'); } break; }
+    case 'lead-win': {
+      const l = DB.leads.find(x=>x.id===id);
+      const nt = {id:uid('e'), nombre:l.nombre, colores:['#1D6A4D','#C8F031'], division:l.division, horario:'Por asignar', sede:'Sede Río', delegado:l.contacto, telefono:l.telefono||'', email:'', jugadores:12, temporadas:1, origen:l.origen, estado:'activo', cuota:CUOTA, notas:l.notas||''};
+      DB.teams.push(nt); l.etapa='inscrito'; l.fecha=iso(TODAY); l.teamId=nt.id;
+      DB.acts.push({id:uid('a'), teamId:nt.id, tipo:'nota', fecha:iso(TODAY), texto:'Alta desde captación.', importe:0, cat:null});
+      DB.tasks.push({id:uid('t'), teamId:nt.id, tipo:'Cobro', titulo:'Cobrar el 1er plazo de la inscripción a '+nt.nombre, fecha:addDays(3), hecha:false});
+      DB.tasks.push({id:uid('t'), teamId:nt.id, tipo:'Documentación', titulo:'Recoger fichas y fotos de los jugadores', fecha:addDays(5), hecha:false});
+      commit('¡'+nt.nombre+' inscrito! Ya tiene ficha y dos seguimientos'); break;
+    }
+    case 'reset':
+      if(!resetArmed){ resetArmed = true; el.textContent = 'Pulsa otra vez para confirmar'; setTimeout(()=>{ resetArmed=false; renderNav(); }, 3000); }
+      else { try{ localStorage.removeItem(STORAGE_KEY); }catch(err){} DB = buildSeed(); resetArmed=false; closeDrawer(); commit('Datos de demo restablecidos'); }
+      break;
+  }
+});
+document.getElementById('scrim').addEventListener('click', () => { if(document.getElementById('modal').classList.contains('on')) closeModal(); else closeDrawer(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(document.getElementById('modal').classList.contains('on')) closeModal(); else closeDrawer(); } });
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.dataset.act === 'f-estado'){ UI.estado = el.value; render(); }
+  if(el.dataset.act === 'lead-lose' && el.value){ const l = DB.leads.find(x=>x.id===el.dataset.id); l.etapa='perdido'; l.motivo=el.value; l.fecha=iso(TODAY); commit('Marcado como perdido: '+el.value); }
+  if(el.name === 'tipo' && el.form && el.form.dataset.form==='act'){ el.form.querySelector('[data-paycat]').style.display = el.value==='pago' ? '' : 'none'; }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'q'){
+    UI.q = e.target.value;
+    if(route()==='panel' && UI.q.trim()){ location.hash = 'equipos'; return; }
+    const pos = e.target.selectionStart; render();
+    const q = document.getElementById('q'); q.focus(); try{ q.setSelectionRange(pos,pos); }catch(err){}
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target, kind = f.dataset.form; if(!kind) return;
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(f).entries());
+  if(kind === 'act'){
+    const imp = Number(v.importe) || 0;
+    if(v.tipo==='pago' && imp<=0){ f.importe.focus(); toast('Indica el importe del pago'); return; }
+    DB.acts.push({id:uid('a'), teamId:UI.openTeam, tipo:v.tipo, fecha:v.fecha, texto:v.texto.trim(), importe: v.tipo==='pago' ? imp : 0, cat: v.tipo==='pago' ? v.cat : null});
+    commit(v.tipo==='pago' ? 'Pago de '+eur(imp)+' registrado' : 'Actividad registrada');
+  }
+  if(kind === 'task' || kind === 'task-new'){
+    DB.tasks.push({id:uid('t'), teamId: kind==='task' ? UI.openTeam : (v.teamId || null), tipo:v.tipo, titulo:v.titulo.trim(), fecha:v.fecha, hecha:false});
+    if(kind==='task-new') closeModal();
+    commit('Seguimiento añadido');
+  }
+  if(kind === 'team-new' || kind === 'team-edit'){
+    const data = {nombre:v.nombre.trim(), delegado:v.delegado.trim(), telefono:v.telefono.trim(), email:v.email.trim(), division:v.division, horario:v.horario.trim()||'Por asignar', sede:v.sede, origen:v.origen, jugadores:Number(v.jugadores)||0, colores:[v.c1,v.c2], notas:v.notas.trim()};
+    if(kind==='team-new'){
+      const nt = {id:uid('e'), ...data, temporadas:1, estado:'activo', cuota:CUOTA};
+      DB.teams.push(nt); DB.acts.push({id:uid('a'), teamId:nt.id, tipo:'nota', fecha:iso(TODAY), texto:'Equipo dado de alta.', importe:0, cat:null});
+      closeModal(); commit('Equipo creado'); openTeam(nt.id);
+    } else { Object.assign(team(UI.openTeam), data); commit('Cambios guardados'); }
+  }
+  if(kind === 'lead-new'){
+    DB.leads.push({id:uid('l'), nombre:v.nombre.trim(), contacto:v.contacto.trim(), telefono:v.telefono.trim(), division:v.division, origen:v.origen, notas:v.notas.trim(), etapa:'nuevo', fecha:iso(TODAY)});
+    closeModal(); commit('Interesado añadido');
+  }
+  if(kind === 'baja'){
+    const t = team(f.dataset.id); t.estado='baja'; t.motivoBaja=v.motivo; t.cuota=0;
+    DB.acts.push({id:uid('a'), teamId:t.id, tipo:'nota', fecha:iso(TODAY), texto:'Baja del equipo. Motivo: '+v.motivo, importe:0, cat:null});
+    closeModal(); commit('Equipo dado de baja');
+  }
+});
+window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0,0); });
+render();
+</script>
+</body>
+</html>
